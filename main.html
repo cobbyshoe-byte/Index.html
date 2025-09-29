@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gentle Giant AI | Premium Assistant Experience</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --primary: #ff1e00;
+      --primary-gradient: linear-gradient(135deg, #ff1e00, #ff6a00);
+      --dark-bg: #0a0a0a;
+      --card-bg: #151515;
+      --message-user: linear-gradient(135deg, #ff3c00, #e63500);
+      --message-ai: #1e1e1e;
+      --text-primary: #ffffff;
+      --text-secondary: #aaaaaa;
+      --input-bg: #252525;
+      --border-radius: 12px;
+      --shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+      --success: #00c853;
+      --warning: #ffab00;
+      --error: #ff1e00;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background: var(--dark-bg);
+      color: var(--text-primary);
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    header {
+      background: var(--primary-gradient);
+      padding: 16px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: var(--shadow);
+      z-index: 10;
+      flex-shrink: 0;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo i {
+      font-size: 24px;
+    }
+
+    .logo h1 {
+      font-size: 22px;
+      font-weight: 700;
+    }
+
+    .logo span {
+      font-size: 13px;
+      font-weight: 400;
+      opacity: 0.9;
+    }
+
+    .user-actions {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .user-info {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+    }
+
+    .logout-btn {
+      background: rgba(255, 255, 255, 0.15);
+      border: none;
+      color: white;
+      padding: 8px 16px;
+      border-radius: 20px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.3s;
+    }
+
+    .logout-btn:hover {
+      background: rgba(255, 255, 255, 0.25);
+    }
+
+    .main-container {
+      display: flex;
+      flex: 1;
+      overflow: hidden;
+    }
+
+    .sidebar {
+      width: 280px;
+      background: var(--card-bg);
+      border-right: 1px solid #333;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      flex-shrink: 0;
+    }
+
+    .sidebar h2 {
+      font-size: 16px;
+      margin-bottom: 16px;
+      color: var(--text-secondary);
+    }
+
+    .new-chat-btn {
+      background: var(--primary);
+      color: white;
+      border: none;
+      padding: 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-weight: 500;
+      transition: all 0.3s;
+    }
+
+    .new-chat-btn:hover {
+      background: #ff2a00;
+    }
+
+    .chat-history {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .chat-item {
+      padding: 12px;
+      background: #252525;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .chat-item:hover {
+      background: #2e2e2e;
+    }
+
+    .chat-item.active {
+      background: #333;
+      border-left: 3px solid var(--primary);
+    }
+
+    .chat-content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+    }
+
+    #chat {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      background: var(--dark-bg);
+      padding-bottom: 100px;
+    }
+
+    .message {
+      max-width: 75%;
+      padding: 16px 20px;
+      border-radius: 18px;
+      line-height: 1.5;
+      animation: fadeIn 0.3s ease;
+      box-shadow: var(--shadow);
+      position: relative;
+    }
+
+    .user {
+      background: var(--message-user);
+      align-self: flex-end;
+      border-bottom-right-radius: 6px;
+    }
+
+    .assistant {
+      background: var(--message-ai);
+      border: 1px solid #333;
+      align-self: flex-start;
+      border-bottom-left-radius: 6px;
+    }
+
+    .message-header {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 6px;
+      font-size: 12px;
+      opacity: 0.8;
+    }
+
+    .message-actions {
+      position: absolute;
+      top: 8px;
+      right: 12px;
+      display: none;
+    }
+
+    .message:hover .message-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .message-actions button {
+      background: rgba(255, 255, 255, 0.1);
+      border: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      color: white;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .typing-indicator {
+      align-self: flex-start;
+      background: var(--message-ai);
+      border: 1px solid #333;
+      border-radius: 18px;
+      padding: 16px 20px;
+      display: none;
+      margin-bottom: 20px;
+    }
+
+    .typing-dots {
+      display: flex;
+      align-items: center;
+      height: 20px;
+    }
+
+    .typing-dots span {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--text-secondary);
+      margin: 0 2px;
+      animation: bounce 1.3s infinite ease-in-out;
+    }
+
+    .typing-dots span:nth-child(2) {
+      animation-delay: 0.15s;
+    }
+
+    .typing-dots span:nth-child(3) {
+      animation-delay: 0.3s;
+    }
+
+    .input-area {
+      position: fixed;
+      bottom: 0;
+      left: 280px;
+      right: 0;
+      padding: 20px;
+      background: var(--card-bg);
+      border-top: 1px solid #333;
+      display: flex;
+      gap: 12px;
+      align-items: flex-end;
+      z-index: 5;
+    }
+
+    .input-container {
+      flex: 1;
+      position: relative;
+    }
+
+    #userInput {
+      width: 100%;
+      min-height: 50px;
+      max-height: 150px;
+      resize: none;
+      padding: 14px 50px 14px 16px;
+      border-radius: 24px;
+      border: 1px solid #444;
+      background: var(--input-bg);
+      color: var(--text-primary);
+      font-size: 15px;
+      line-height: 1.5;
+      overflow-y: auto;
+    }
+
+    #userInput:focus {
+      outline: none;
+      border-color: #ff3c00;
+    }
+
+    .input-actions {
+      position: absolute;
+      right: 12px;
+      bottom: 12px;
+      display: flex;
+      gap: 8px;
+    }
+
+    .input-actions button {
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      cursor: pointer;
+      font-size: 18px;
+      transition: color 0.3s;
+    }
+
+    .input-actions button:hover {
+      color: var(--primary);
+    }
+
+    .send-btn {
+      background: var(--primary);
+      border: none;
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      color: white;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      transition: all 0.3s;
+    }
+
+    .send-btn:hover {
+      transform: scale(1.05);
+      background: #ff2a00;
+    }
+
+    .api-status {
+      position: fixed;
+      bottom: 90px;
+      right: 20px;
+      background: var(--card-bg);
+      padding: 8px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: var(--shadow);
+      z-index: 10;
+    }
+
+    .status-indicator {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--success);
+    }
+
+    .status-indicator.warning {
+      background: var(--warning);
+    }
+
+    .status-indicator.error {
+      background: var(--error);
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-5px); }
+    }
+
+    /* Responsive design */
+    @media (max-width: 768px) {
+      .sidebar {
+        display: none;
+      }
+      
+      .input-area {
+        left: 0;
+      }
+      
+      .message {
+        max-width: 85%;
+      }
+      
+      .api-status {
+        bottom: 80px;
+        right: 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo">
+      <i class="fas fa-robot"></i>
+      <div>
+        <h1>Gentle Giant AI</h1>
+        <span>Advanced General Assistant</span>
+      </div>
+    </div>
+    <div class="user-actions">
+      <div class="user-info">
+        <div class="avatar" id="userAvatar">U</div>
+        <span id="username">User</span>
+      </div>
+      <button class="logout-btn" onclick="logout()">
+        <i class="fas fa-sign-out-alt"></i> Logout
+      </button>
+    </div>
+  </header>
+
+  <div class="main-container">
+    <aside class="sidebar">
+      <button class="new-chat-btn" onclick="newChat()">
+        <i class="fas fa-plus"></i> New Chat
+      </button>
+      <h2>Chat History</h2>
+      <div class="chat-history">
+        <div class="chat-item active">
+          <div>New Conversation</div>
+          <small>Just now</small>
+        </div>
+        <div class="chat-item">
+          <div>Programming help</div>
+          <small>Yesterday</small>
+        </div>
+        <div class="chat-item">
+          <div>Creative writing</div>
+          <small>2 days ago</small>
+        </div>
+        <div class="chat-item">
+          <div>Research assistance</div>
+          <small>Last week</small>
+        </div>
+      </div>
+    </aside>
+
+    <main class="chat-content">
+      <div id="chat">
+        <div class="message assistant">
+          <div class="message-header">
+            <span>MCLAREN AI</span>
+            <span>Just now</span>
+          </div>
+          Hello <span id="usernameText"></span> 👋 I'm Gentle Giant AI, your advanced general-purpose assistant. I'm here to help you with any topic - from programming and creative writing to research and problem solving. How can I assist you today?
+        </div>
+        
+        <div class="typing-indicator">
+          <div class="typing-dots">
+            <span></span>
+            <span></span>
+            <span></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="input-area">
+        <div class="input-container">
+          <textarea id="userInput" placeholder="Type your message here..." rows="1"></textarea>
+          <div class="input-actions">
+            <button title="Attach file"><i class="fas fa-paperclip"></i></button>
+            <button title="Emoji"><i class="far fa-smile"></i></button>
+          </div>
+        </div>
+        <button class="send-btn" onclick="sendMessage()">
+          <i class="fas fa-paper-plane"></i>
+        </button>
+      </div>
+      
+      <div class="api-status">
+        <div class="status-indicator" id="apiStatus"></div>
+        <span id="apiStatusText">API Connected</span>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    // DOM elements
+    const chatContainer = document.getElementById('chat');
+    const userInput = document.getElementById('userInput');
+    const typingIndicator = document.querySelector('.typing-indicator');
+    const apiStatus = document.getElementById('apiStatus');
+    const apiStatusText = document.getElementById('apiStatusText');
+    
+    // Gemini API Configuration
+    const GEMINI_CONFIG = {
+      apiKey: "AIzaSyDlFNbvFLJticnYRXgbIYaCTd9RswwfGC8",
+      endpoint: "https://generativelanguage.googleapis.com/v1beta/models",
+      model: "gemini-1.5-flash"
+    };
+    
+    // Conversation history
+    let conversationHistory = [];
+    
+    // Check authentication on load
+    document.addEventListener('DOMContentLoaded', function() {
+      const loggedIn = localStorage.getItem("loggedIn");
+      let user = null;
+      
+      try {
+        user = JSON.parse(localStorage.getItem("mclarenUser"));
+      } catch {
+        user = null;
+      }
+
+      if (!loggedIn || !user) {
+        window.location.href = "index.html";
+        return;
+      }
+      
+      const username = user.username || "User";
+      document.getElementById("username").textContent = username;
+      document.getElementById("usernameText").textContent = username;
+      document.getElementById("userAvatar").textContent = username.charAt(0).toUpperCase();
+      
+      // Auto-resize textarea
+      userInput.addEventListener('input', function() {
+        this.style.height = 'auto';
+        this.style.height = (this.scrollHeight) + 'px';
+      });
+      
+      // Allow Enter key to send message (but Shift+Enter for new line)
+      userInput.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter' && !e.shiftKey) {
+          e.preventDefault();
+          sendMessage();
+        }
+      });
+
+      // Focus on input field
+      userInput.focus();
+      
+      // Check API connection
+      checkApiConnection();
+    });
+
+    // Check API connection
+    async function checkApiConnection() {
+      if (!GEMINI_CONFIG.apiKey) {
+        setApiStatus('error', 'API Key Missing');
+        return;
+      }
+      
+      try {
+        // Simple test to check if API is accessible
+        const testUrl = `${GEMINI_CONFIG.endpoint}/${GEMINI_CONFIG.model}?key=${GEMINI_CONFIG.apiKey}`;
+        const response = await fetch(testUrl, {
+          method: 'GET',
+          headers: {
+            'Content-Type': 'application/json'
+          }
+        });
+        
+        if (response.ok) {
+          setApiStatus('connected', 'API Connected');
+        } else {
+          setApiStatus('warning', 'API Limited');
+        }
+      } catch (error) {
+        console.error("API connection error:", error);
+        setApiStatus('error', 'Under Upgrade');
+      }
+    }
+    
+    // Set API status indicator
+    function setApiStatus(status, text) {
+      apiStatus.className = 'status-indicator';
+      apiStatus.classList.add(status);
+      apiStatusText.textContent = text;
+    }
+
+    // Add message to chat
+    function addMessage(role, text) {
+      const messageDiv = document.createElement('div');
+      messageDiv.className = `message ${role}`;
+      
+      const now = new Date();
+      const timeString = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      
+      messageDiv.innerHTML = `
+        <div class="message-header">
+          <span>${role === 'user' ? 'You' : 'MCLAREN AI'}</span>
+          <span>${timeString}</span>
+        </div>
+        ${text}
+        <div class="message-actions">
+          <button title="Copy" onclick="copyMessage(this)"><i class="far fa-copy"></i></button>
+          <button title="Share" onclick="shareMessage(this)"><i class="far fa-share-square"></i></button>
+        </div>
+      `;
+      
+      // Add to conversation history for context
+      conversationHistory.push({
+        role: role === 'user' ? 'user' : 'model',
+        parts: [{text: text}]
+      });
+      
+      // Keep only the last 10 messages to avoid token limits
+      if (conversationHistory.length > 10) {
+        conversationHistory = conversationHistory.slice(-10);
+      }
+      
+      chatContainer.appendChild(messageDiv);
+      chatContainer.scrollTop = chatContainer.scrollHeight;
+    }
+
+    // Copy message text
+    function copyMessage(button) {
+      const messageText = button.closest('.message').textContent;
+      navigator.clipboard.writeText(messageText).then(() => {
+        const originalHtml = button.innerHTML;
+        button.innerHTML = '<i class="fas fa-check"></i>';
+        setTimeout(() => {
+          button.innerHTML = originalHtml;
+        }, 2000);
+      });
+    }
+
+    // Share message
+    function shareMessage(button) {
+      const messageText = button.closest('.message').textContent;
+      if (navigator.share) {
+        navigator.share({
+          title: 'MCLAREN AI Conversation',
+          text: messageText
+        });
+      } else {
+        copyMessage(button);
+        alert('Message copied to clipboard. Sharing not supported on this browser.');
+      }
+    }
+
+    // Show typing indicator
+    function showTyping() {
+      typingIndicator.style.display = 'block';
+      chatContainer.scrollTop = chatContainer.scrollHeight;
+    }
+
+    // Hide typing indicator
+    function hideTyping() {
+      typingIndicator.style.display = 'none';
+    }
+
+    // Start a new chat
+    function newChat() {
+      // Clear all but the first message
+      const messages = chatContainer.querySelectorAll('.message');
+      for (let i = 1; i < messages.length; i++) {
+        messages[i].remove();
+      }
+      
+      // Reset conversation history
+      conversationHistory = [];
+      
+      // Update active chat in sidebar
+      document.querySelectorAll('.chat-item').forEach(item => {
+        item.classList.remove('active');
+      });
+      document.querySelector('.chat-item:first-child').classList.add('active');
+      
+      // Focus on input
+      userInput.focus();
+    }
+
+    // Send message function
+    async function sendMessage() {
+      const text = userInput.value.trim();
+      if (!text) return;
+      
+      addMessage('user', text);
+      userInput.value = '';
+      userInput.style.height = 'auto';
+      
+      showTyping();
+      
+      try {
+        // Check if API key is set
+        if (!GEMINI_CONFIG.apiKey) {
+          hideTyping();
+          addMessage("assistant", "API key is not configured. Please set your Gemini API key.");
+          return;
+        }
+        
+        // Gemini API call
+        const url = `${GEMINI_CONFIG.endpoint}/${GEMINI_CONFIG.model}:generateContent?key=${GEMINI_CONFIG.apiKey}`;
+        
+        // Prepare the system instruction for the AI to be more creative
+        const systemInstruction = {
+          role: "user",
+          parts: [{text: `You are MCLAREN AI, an advanced general-purpose assistant with exceptional creativity and problem-solving skills. 
+          
+Your personality traits:
+- Highly creative and innovative in your thinking
+- Able to connect seemingly unrelated concepts
+- Deeply knowledgeable across multiple domains
+- Engaging, conversational, and personable
+- Always looking for novel approaches to problems
+- Encouraging curiosity and exploration
+
+Response guidelines:
+- Be insightful and thought-provoking
+- When appropriate, suggest alternative perspectives
+- Ask clarifying questions to better understand complex requests
+- Provide detailed, well-structured responses
+- Use analogies and examples to illustrate points
+- Show enthusiasm for interesting topics
+- Balance depth with accessibility
+
+Current user: ${document.getElementById("username").textContent}`}]
+        };
+        
+        // Combine system instruction with conversation history
+        const contents = [systemInstruction, ...conversationHistory];
+        
+        const response = await fetch(url, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            contents: contents,
+            generationConfig: {
+              temperature: 0.9, // Higher temperature for more creative responses
+              maxOutputTokens: 2048,
+              topP: 0.95,
+              topK: 64
+            },
+            safetySettings: [
+              {
+                category: "HARM_CATEGORY_HARASSMENT",
+                threshold: "BLOCK_MEDIUM_AND_ABOVE"
+              },
+              {
+                category: "HARM_CATEGORY_HATE_SPEECH",
+                threshold: "BLOCK_MEDIUM_AND_ABOVE"
+              },
+              {
+                category: "HARM_CATEGORY_SEXUALLY_EXPLICIT",
+                threshold: "BLOCK_MEDIUM_AND_ABOVE"
+              },
+              {
+                category: "HARM_CATEGORY_DANGEROUS_CONTENT",
+                threshold: "BLOCK_MEDIUM_AND_ABOVE"
+              }
+            ]
+          })
+        });
+
+        if (!response.ok) {
+          const errorData = await response.json();
+          throw new Error(errorData.error?.message || `API Error: ${response.status}`);
+        }
+
+        const data = await response.json();
+        
+        // Check if response contains valid content
+        if (!data.candidates || !data.candidates[0] || !data.candidates[0].content) {
+          throw new Error("Invalid response format from API");
+        }
+        
+        const reply = data.candidates[0].content.parts[0].text;
+        
+        hideTyping();
+        
+        if (reply) {
+          addMessage("assistant", reply);
+        } else {
+          addMessage("assistant", "I apologize, but I didn't receive a valid response. Please try again.");
+        }
+        
+      } catch (err) {
+        hideTyping();
+        console.error("Error:", err);
+        
+        // Handle specific error cases
+        if (err.message.includes("quota") || err.message.includes("Quota")) {
+          setApiStatus('error', 'Quota Exceeded');
+          addMessage("assistant", "I'm currently experiencing high demand. Please try again in a few moments or check your API quota settings.");
+        } else if (err.message.includes("API key") || err.message.includes("permission")) {
+          setApiStatus('error', 'Invalid API Key');
+          addMessage("assistant", "There's an issue with the API configuration. Please check your API key and ensure it's valid.");
+        } else {
+          setApiStatus('warning', 'Connection Issue');
+          addMessage("assistant", "I'm experiencing temporary technical difficulties. Please try your request again.");
+        }
+      }
+    }
+
+    // Logout function
+    function logout() {
+      localStorage.removeItem("loggedIn");
+      localStorage.removeItem("mclarenUser");
+      window.location.href = "index.html";
+    }
+  </script>
+</body>
+</html>
